@@ -1,0 +1,155 @@
+import { API_ROUTES, proyectos } from './app.js';
+
+// ==================== VARIABLES ====================
+export const actividadesGlobal = [];
+
+// ==================== FUNCIONES ====================
+export async function cargarListas() {
+    try {
+        const res = await fetch(API_ROUTES.proyectos);
+        const data = await res.json();
+        proyectos.length = 0;
+        proyectos.push(...data);
+
+        // Llenar select de creación
+        const select = document.getElementById('proyecto-actividad');
+        if (select) {
+            select.innerHTML = '<option value="">Seleccionar Proyecto</option>';
+            proyectos.forEach(p => select.innerHTML += `<option value="${p.id_proyecto}">${p.nombre}</option>`);
+        }
+
+        // Llenar select del modal
+        const modalSelect = document.getElementById('modal-proyecto-actividad');
+        if (modalSelect) {
+            modalSelect.innerHTML = '<option value="">Seleccionar Proyecto</option>';
+            proyectos.forEach(p => modalSelect.innerHTML += `<option value="${p.id_proyecto}">${p.nombre}</option>`);
+        }
+    } catch (err) {
+        console.error('Error al cargar proyectos:', err);
+    }
+}
+
+export async function listarActividades() {
+    await cargarListas();
+
+    try {
+        const res = await fetch(API_ROUTES.actividades);
+        const data = await res.json();
+
+        actividadesGlobal.length = 0;
+        actividadesGlobal.push(...data);
+
+        const tbody = document.querySelector('#tabla-actividades tbody');
+        tbody.innerHTML = '';
+
+        data.forEach(a => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${a.id_actividad}</td>
+                    <td>${a.nombre}</td>
+                    <td>${a.descripcion}</td>
+                    <td>${a.fecha_entrega}</td>
+                    <td>${a.proyectoNombre || ''}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="abrirModalEdicionActividad(${a.id_actividad})">Editar</button>
+                        <button class="btn btn-sm btn-danger" onclick="eliminarActividad(${a.id_actividad})">Eliminar</button>
+                    </td>
+                </tr>`;
+        });
+
+    } catch (err) {
+        console.error('Error al listar actividades:', err);
+    }
+}
+
+export async function crearActividad(act) {
+    try {
+        const res = await fetch(API_ROUTES.actividades, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(act)
+        });
+        if (!res.ok) throw new Error('Error al crear actividad');
+        listarActividades();
+    } catch (error) {
+        console.error('Error al crear actividad:', error);
+    }
+}
+
+export async function eliminarActividad(id) {
+    if (!confirm('¿Deseas eliminar esta actividad?')) return;
+    try {
+        const res = await fetch(`${API_ROUTES.actividades}/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Error al eliminar');
+        await listarActividades();
+        alert('Actividad eliminada correctamente');
+    } catch (error) {
+        console.error('Error al eliminar actividad:', error);
+    }
+}
+
+export async function actualizarActividad(act) {
+    try {
+        const res = await fetch(API_ROUTES.actividades, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(act)
+        });
+        if (!res.ok) throw new Error('Error al actualizar actividad');
+        listarActividades();
+    } catch (error) {
+        console.error('Error al actualizar actividad:', error);
+    }
+}
+
+// ==================== MODAL ====================
+window.abrirModalEdicionActividad = function (id) {
+    const a = actividadesGlobal.find(act => act.id_actividad === id);
+    if (!a) return;
+
+    document.getElementById('modal-id-actividad').value = a.id_actividad;
+    document.getElementById('modal-nombre-actividad').value = a.nombre;
+    document.getElementById('modal-descripcion-actividad').value = a.descripcion;
+    document.getElementById('modal-fecha-entrega').value = a.fecha_entrega;
+    document.getElementById('modal-proyecto-actividad').value = a.proyectoId || '';
+
+    const modalEl = document.getElementById('modalEditarActividad');
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+};
+
+window.guardarEdicionActividad = async function () {
+    const id = parseInt(document.getElementById('modal-id-actividad').value);
+    const actualizado = {
+        id_actividad: id,
+        nombre: document.getElementById('modal-nombre-actividad').value,
+        descripcion: document.getElementById('modal-descripcion-actividad').value,
+        fecha_entrega: document.getElementById('modal-fecha-entrega').value,
+        proyecto: { id_proyecto: parseInt(document.getElementById('modal-proyecto-actividad').value) }
+    };
+
+    await actualizarActividad(actualizado);
+
+    const modalEl = document.getElementById('modalEditarActividad');
+    bootstrap.Modal.getInstance(modalEl).hide();
+};
+
+// ==================== EVENTOS ====================
+document.addEventListener('DOMContentLoaded', () => {
+    listarActividades();
+
+    const form = document.getElementById('form-actividad');
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const act = {
+            nombre: document.getElementById('nombre-actividad').value,
+            descripcion: document.getElementById('descripcion-actividad').value,
+            fecha_entrega: document.getElementById('fecha-entrega').value,
+            proyecto: { id_proyecto: parseInt(document.getElementById('proyecto-actividad').value) }
+        };
+        crearActividad(act);
+        form.reset();
+    });
+});
+
+window.eliminarActividad = eliminarActividad;
