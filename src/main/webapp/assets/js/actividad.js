@@ -152,4 +152,106 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+
+// ==================== VALIDACIÓN DE FORMULARIO ====================
+
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("form-actividad");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); 
+    if (validarFormulario()) {
+      console.log("Formulario válido. Procesando...");
+      form.submit();
+    }
+  });
+});
+
+function validarFormulario() {
+  const nombre = document.getElementById("nombre-actividad");
+  const descripcion = document.getElementById("descripcion-actividad");
+  const fecha = document.getElementById("fecha-entrega");
+  const proyecto = document.getElementById("proyecto-actividad");
+
+  let errores = [];
+
+  if (nombre.value.trim() === "") {
+    errores.push("El nombre de la actividad es obligatorio.");
+    marcarInvalido(nombre);
+  } else if (nombre.value.trim().length < 3) {
+    errores.push("El nombre debe tener al menos 3 caracteres.");
+    marcarInvalido(nombre);
+  } else {
+    limpiarCampo(nombre);
+  }
+
+  if (descripcion.value.trim() === "") {
+    errores.push("La descripción es obligatoria.");
+    marcarInvalido(descripcion);
+  } else if (descripcion.value.trim().length < 5) {
+    errores.push("La descripción debe tener al menos 5 caracteres.");
+    marcarInvalido(descripcion);
+  } else {
+    limpiarCampo(descripcion);
+  }
+
+  if (fecha.value === "") {
+    errores.push("Debe seleccionar una fecha de entrega.");
+    marcarInvalido(fecha);
+  } else {
+    const fechaSeleccionada = new Date(fecha.value);
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    if (fechaSeleccionada < hoy) {
+      errores.push("La fecha de entrega no puede ser anterior al día actual.");
+      marcarInvalido(fecha);
+    } else {
+      limpiarCampo(fecha);
+    }
+  }
+
+  if (proyecto.value === "") {
+    errores.push("Debe seleccionar un proyecto asociado.");
+    marcarInvalido(proyecto);
+  } else {
+    limpiarCampo(proyecto);
+  }
+
+  if (errores.length > 0) {
+    mostrarAlertas(errores);
+    return false;
+  }
+
+  limpiarAlertas();
+  return true;
+}
+
+// ==================== FUNCIONES AUXILIARES ====================
+
+function marcarInvalido(campo) {
+  campo.classList.add("is-invalid");
+}
+
+function limpiarCampo(campo) {
+  campo.classList.remove("is-invalid");
+}
+
+function mostrarAlertas(errores) {
+  limpiarAlertas();
+
+  const div = document.createElement("div");
+  div.className = "alert alert-danger mt-3";
+  div.innerHTML = `<ul>${errores.map(e => `<li>${e}</li>`).join("")}</ul>`;
+
+  const form = document.getElementById("form-actividad");
+  form.appendChild(div);
+}
+
+function limpiarAlertas() {
+  document.querySelectorAll(".alert").forEach(a => a.remove());
+}
+
+
+
 window.eliminarActividad = eliminarActividad;

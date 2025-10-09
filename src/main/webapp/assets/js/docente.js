@@ -124,5 +124,152 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Exponer funciones globales necesarias
+// ==================== VALIDACIÓN DE DOCENTES ====================
+
+document.addEventListener("DOMContentLoaded", () => {
+  const formDocente = document.getElementById("form-docente");
+
+  // Validar formulario principal
+  formDocente.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (validarFormularioDocente()) {
+      console.log("Formulario docente válido. Procesando...");
+      formDocente.submit();
+    }
+  });
+});
+
+
+function validarFormularioDocente() {
+  const nombre = document.getElementById("nombre-docente");
+  const correo = document.getElementById("correo-docente");
+  const area = document.getElementById("area-docente");
+
+  let errores = [];
+
+  // --- Nombre ---
+  if (nombre.value.trim() === "") {
+    errores.push("El nombre del docente es obligatorio.");
+    marcarInvalido(nombre);
+  } else if (nombre.value.trim().length < 3) {
+    errores.push("El nombre debe tener al menos 3 caracteres.");
+    marcarInvalido(nombre);
+  } else {
+    limpiarCampo(nombre);
+  }
+
+  // --- Correo ---
+  if (correo.value.trim() === "") {
+    errores.push("El correo del docente es obligatorio.");
+    marcarInvalido(correo);
+  } else if (!validarCorreo(correo.value.trim())) {
+    errores.push("Debe ingresar un correo electrónico válido.");
+    marcarInvalido(correo);
+  } else {
+    limpiarCampo(correo);
+  }
+
+  // --- Área ---
+  if (area.value.trim() === "") {
+    errores.push("El área del docente es obligatoria.");
+    marcarInvalido(area);
+  } else if (area.value.trim().length < 3) {
+    errores.push("El área debe tener al menos 3 caracteres.");
+    marcarInvalido(area);
+  } else {
+    limpiarCampo(area);
+  }
+
+  // Mostrar errores
+  if (errores.length > 0) {
+    mostrarAlertas(errores, "form-docente");
+    return false;
+  }
+
+  limpiarAlertas();
+  return true;
+}
+
+function validarModalDocente() {
+  const nombre = document.getElementById("modal-nombre-docente");
+  const correo = document.getElementById("modal-correo-docente");
+  const area = document.getElementById("modal-area-docente");
+
+  let errores = [];
+
+  // --- Nombre ---
+  if (nombre.value.trim() === "") {
+    errores.push("El nombre del docente es obligatorio.");
+    marcarInvalido(nombre);
+  } else if (nombre.value.trim().length < 3) {
+    errores.push("El nombre debe tener al menos 3 caracteres.");
+    marcarInvalido(nombre);
+  } else {
+    limpiarCampo(nombre);
+  }
+
+  // --- Correo ---
+  if (correo.value.trim() === "") {
+    errores.push("El correo del docente es obligatorio.");
+    marcarInvalido(correo);
+  } else if (!validarCorreo(correo.value.trim())) {
+    errores.push("Debe ingresar un correo electrónico válido.");
+    marcarInvalido(correo);
+  } else {
+    limpiarCampo(correo);
+  }
+
+  // --- Área ---
+  if (area.value.trim() === "") {
+    errores.push("El área del docente es obligatoria.");
+    marcarInvalido(area);
+  } else if (area.value.trim().length < 3) {
+    errores.push("El área debe tener al menos 3 caracteres.");
+    marcarInvalido(area);
+  } else {
+    limpiarCampo(area);
+  }
+
+  // Mostrar errores
+  if (errores.length > 0) {
+    mostrarAlertas(errores, "modalEditarDocente");
+    return false;
+  }
+
+  limpiarAlertas();
+  return true;
+}
+
+// ==================== FUNCIONES AUXILIARES ====================
+
+function marcarInvalido(campo) {
+  campo.classList.add("is-invalid");
+}
+
+function limpiarCampo(campo) {
+  campo.classList.remove("is-invalid");
+}
+
+function validarCorreo(email) {
+  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return regex.test(email);
+}
+
+function mostrarAlertas(errores, idContenedor) {
+  limpiarAlertas();
+
+  const div = document.createElement("div");
+  div.className = "alert alert-danger mt-3";
+  div.innerHTML = `<ul>${errores.map(e => `<li>${e}</li>`).join("")}</ul>`;
+
+  const contenedor = document.getElementById(idContenedor);
+  contenedor.appendChild(div);
+}
+
+function limpiarAlertas() {
+  document.querySelectorAll(".alert").forEach(a => a.remove());
+}
+
+
+
 window.eliminarDocente = eliminarDocente;

@@ -136,5 +136,81 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+    listarEstudiantes();
+
+    const form = document.getElementById('form-estudiante');
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+
+        const nombre = document.getElementById('nombre-estudiante').value.trim();
+        const correo = document.getElementById('correo-estudiante').value.trim();
+        const programa = document.getElementById('programa-estudiante').value.trim();
+
+        // 🔸 Validación básica
+        if (nombre === "" || correo === "" || programa === "") {
+            alert("Todos los campos son obligatorios.");
+            return;
+        }
+
+        if (!/^[a-zA-ZÁÉÍÓÚáéíóúñÑ\s]+$/.test(nombre)) {
+            alert("El nombre solo puede contener letras y espacios.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+            alert("El correo electrónico no es válido.");
+            return;
+        }
+
+        if (programa.length < 3) {
+            alert("El programa académico debe tener al menos 3 caracteres.");
+            return;
+        }
+
+        const nuevoEstudiante = {
+            nombre,
+            correo,
+            programa_academico: programa
+        };
+
+        crearEstudiante(nuevoEstudiante);
+        form.reset();
+    });
+
+    const formEditar = document.getElementById('form-editar-estudiante');
+    formEditar.addEventListener('submit', e => {
+        e.preventDefault();
+
+        const nombre = document.getElementById('modal-nombre-estudiante').value.trim();
+        const correo = document.getElementById('modal-correo-estudiante').value.trim();
+        const programa = document.getElementById('modal-programa-estudiante').value.trim();
+
+        // 🔸 Validación básica
+        if (nombre === "" || correo === "" || programa === "") {
+            alert("Todos los campos son obligatorios.");
+            return;
+        }
+
+        if (!/^[a-zA-ZÁÉÍÓÚáéíóúñÑ\s]+$/.test(nombre)) {
+            alert("El nombre solo puede contener letras y espacios.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+            alert("El correo electrónico no es válido.");
+            return;
+        }
+
+        if (programa.length < 3) {
+            alert("El programa académico debe tener al menos 3 caracteres.");
+            return;
+        }
+
+        guardarEdicionEstudiante();
+    });
+});
+
+
 // ==================== EXPORTAR GLOBALES ====================
 window.eliminarEstudiante = eliminarEstudiante;

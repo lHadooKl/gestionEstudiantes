@@ -157,3 +157,174 @@ document.addEventListener('DOMContentLoaded', () => {
         form.reset();
     });
 });
+
+// ==================== VALIDACIÓN DE ENTREGABLES ====================
+
+document.addEventListener("DOMContentLoaded", () => {
+  const formEntregable = document.getElementById("form-entregable");
+
+  // Validar formulario principal
+  formEntregable.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (validarFormularioEntregable()) {
+      console.log("Formulario entregable válido. Procesando...");
+      formEntregable.reset();
+      limpiarAlertas();
+    }
+  });
+});
+
+/**
+ * Validar formulario principal de entregables
+ */
+function validarFormularioEntregable() {
+  const actividad = document.getElementById("actividad-entregable");
+  const estudiante = document.getElementById("estudiante-entregable");
+  const estado = document.getElementById("estado-entregable");
+  const fecha = document.getElementById("fecha-subida");
+
+  let errores = [];
+
+  // --- Actividad ---
+  if (actividad.value === "") {
+    errores.push("Debe seleccionar una actividad.");
+    marcarInvalido(actividad);
+  } else {
+    limpiarCampo(actividad);
+  }
+
+  // --- Estudiante ---
+  if (estudiante.value === "") {
+    errores.push("Debe seleccionar un estudiante.");
+    marcarInvalido(estudiante);
+  } else {
+    limpiarCampo(estudiante);
+  }
+
+  // --- Estado ---
+  if (estado.value === "") {
+    errores.push("Debe seleccionar un estado del entregable.");
+    marcarInvalido(estado);
+  } else {
+    limpiarCampo(estado);
+  }
+
+  // --- Fecha ---
+  if (fecha.value === "") {
+    errores.push("Debe ingresar una fecha de subida.");
+    marcarInvalido(fecha);
+  } else if (!validarFechaNoFutura(fecha.value)) {
+    errores.push("La fecha no puede ser posterior al día de hoy.");
+    marcarInvalido(fecha);
+  } else {
+    limpiarCampo(fecha);
+  }
+
+  // Mostrar errores
+  if (errores.length > 0) {
+    mostrarAlertas(errores, "form-entregable");
+    return false;
+  }
+
+  limpiarAlertas();
+  return true;
+}
+
+function validarModalEntregable() {
+  const actividad = document.getElementById("modal-actividad-entregable");
+  const estudiante = document.getElementById("modal-estudiante-entregable");
+  const estado = document.getElementById("modal-estado-entregable");
+  const fecha = document.getElementById("modal-fecha-subida");
+
+  let errores = [];
+
+  // --- Actividad ---
+  if (actividad.value === "") {
+    errores.push("Debe seleccionar una actividad.");
+    marcarInvalido(actividad);
+  } else {
+    limpiarCampo(actividad);
+  }
+
+  // --- Estudiante ---
+  if (estudiante.value === "") {
+    errores.push("Debe seleccionar un estudiante.");
+    marcarInvalido(estudiante);
+  } else {
+    limpiarCampo(estudiante);
+  }
+
+  // --- Estado ---
+  if (estado.value === "") {
+    errores.push("Debe seleccionar un estado.");
+    marcarInvalido(estado);
+  } else {
+    limpiarCampo(estado);
+  }
+
+  // --- Fecha ---
+  if (fecha.value === "") {
+    errores.push("Debe ingresar una fecha de subida.");
+    marcarInvalido(fecha);
+  } else if (!validarFechaNoFutura(fecha.value)) {
+    errores.push("La fecha no puede ser posterior al día de hoy.");
+    marcarInvalido(fecha);
+  } else {
+    limpiarCampo(fecha);
+  }
+
+  // Mostrar errores
+  if (errores.length > 0) {
+    mostrarAlertas(errores, "modalEditarEntregable");
+    return false;
+  }
+
+  limpiarAlertas();
+  return true;
+}
+
+// ==================== FUNCIONES AUXILIARES ====================
+
+function marcarInvalido(campo) {
+  campo.classList.add("is-invalid");
+}
+
+function limpiarCampo(campo) {
+  campo.classList.remove("is-invalid");
+}
+
+function mostrarAlertas(errores, idContenedor) {
+  limpiarAlertas();
+
+  const div = document.createElement("div");
+  div.className = "alert alert-danger mt-3";
+  div.innerHTML = `<ul>${errores.map(e => `<li>${e}</li>`).join("")}</ul>`;
+
+  const contenedor = document.getElementById(idContenedor);
+  contenedor.appendChild(div);
+}
+
+function limpiarAlertas() {
+  document.querySelectorAll(".alert").forEach(a => a.remove());
+}
+
+/**
+ * Valida que la fecha no sea futura
+ */
+function validarFechaNoFutura(fechaStr) {
+  const fechaIngresada = new Date(fechaStr);
+  const hoy = new Date();
+  fechaIngresada.setHours(0, 0, 0, 0);
+  hoy.setHours(0, 0, 0, 0);
+  return fechaIngresada <= hoy;
+}
+
+function guardarEdicionEntregable() {
+  if (validarModalEntregable()) {
+    console.log("Datos del entregable editados correctamente.");
+    // Aquí iría tu lógica para guardar los cambios (fetch o actualización en la tabla)
+    const modal = bootstrap.Modal.getInstance(document.getElementById("modalEditarEntregable"));
+    modal.hide();
+  }
+}
+

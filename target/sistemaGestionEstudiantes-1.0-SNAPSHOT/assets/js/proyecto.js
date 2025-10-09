@@ -144,5 +144,52 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('form-proyecto');
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const nombre = document.getElementById('nombre-proyecto').value.trim();
+    const descripcion = document.getElementById('descripcion-proyecto').value.trim();
+    const fechaInicio = document.getElementById('fecha-inicio').value;
+    const fechaFin = document.getElementById('fecha-fin').value;
+    const docente = document.getElementById('docente-proyecto').value;
+
+    // Validaciones básicas
+    if (!nombre || !descripcion || !fechaInicio || !fechaFin || !docente) {
+      alert('Por favor, completa todos los campos.');
+      return;
+    }
+
+    // Validar fechas
+    const inicio = new Date(fechaInicio);
+    const fin = new Date(fechaFin);
+
+    if (fin < inicio) {
+      alert('La fecha de fin no puede ser anterior a la fecha de inicio.');
+      return;
+    }
+
+    // Validar longitud mínima de texto
+    if (nombre.length < 3) {
+      alert('El nombre del proyecto debe tener al menos 3 caracteres.');
+      return;
+    }
+
+    if (descripcion.length < 5) {
+      alert('La descripción debe tener al menos 5 caracteres.');
+      return;
+    }
+
+    // Si todo está bien
+    alert('Formulario válido. Proyecto registrado correctamente.');
+    form.reset();
+  });
+});
+
+
+
 // Exponer funciones globales necesarias
 window.eliminarProyecto = eliminarProyecto;
